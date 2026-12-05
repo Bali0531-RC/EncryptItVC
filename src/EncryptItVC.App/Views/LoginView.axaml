@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EncryptItVC.App.ViewModels"
+             x:Class="EncryptItVC.App.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Classes="card" MaxWidth="420" Margin="16" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="12">
+                <StackPanel Spacing="2" Margin="0,0,0,8">
+                    <TextBlock Classes="h1"><Run Text="EncryptIt" /><Run Text="VC" Foreground="{StaticResource Accent}" /></TextBlock>
+                    <TextBlock Text="Encrypted voice and chat" Classes="muted" />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,8,100">
+                    <StackPanel Spacing="4"><TextBlock Text="SERVER" Classes="h2" /><TextBox Text="{Binding Host}" PlaceholderText="address or host:port" /></StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="4"><TextBlock Text="PORT" Classes="h2" /><TextBox Text="{Binding Port}" PlaceholderText="7777" /></StackPanel>
+                </Grid>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="USERNAME" Classes="h2" />
+                    <TextBox Text="{Binding Username}" MaxLength="24" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="PASSWORD" Classes="h2" />
+                    <TextBox Text="{Binding Password}" PasswordChar="●">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding ConnectCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                </StackPanel>
+                <StackPanel Spacing="4" IsVisible="{Binding ConfirmVisible}">
+                    <TextBlock Text="CONFIRM PASSWORD" Classes="h2" />
+                    <TextBox Text="{Binding ConfirmPassword}" PasswordChar="●">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding ConnectCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBlock Text="3-24 letters, digits, _ - . for the username; at least 6 characters for the password." Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding Error}" Classes="error" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <Button Classes="primary" Command="{Binding ConnectCommand}" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Stretch">
+                    <Panel>
+                        <TextBlock Text="{Binding ActionText}" IsVisible="{Binding !IsBusy}" HorizontalAlignment="Center" />
+                        <TextBlock Text="Connecting…" IsVisible="{Binding IsBusy}" HorizontalAlignment="Center" />
+                    </Panel>
+                </Button>
+                <Grid ColumnDefinitions="*,Auto">
+                    <Button Classes="ghost" Content="{Binding ToggleText}" Command="{Binding ToggleModeCommand}" Foreground="{StaticResource Accent}" />
+                    <Button Grid.Column="1" Classes="ghost" Content="⚙ Audio" Command="{Binding OpenSettingsCommand}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

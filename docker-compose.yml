@@ -1,22 +1,11 @@
-version: '3.8'
-
 services:
   encryptitvc-server:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     ports:
-      - "7777:7777"
-      - "7778:7778"
+      - "7777:7777/tcp"   # control channel (TLS)
+      - "7778:7778/udp"   # encrypted voice
     volumes:
-      - ./Server/config.yml:/app/config.yml
       - ./data:/app/data
+      # Optional: customise the server (admin password!) by mounting your own config.
+      # - ./src/EncryptItVC.Server/config.yml:/app/config.yml:ro
     restart: unless-stopped
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Production
-    networks:
-      - encryptitvc-network
-
-networks:
-  encryptitvc-network:
-    driver: bridge

@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EncryptItVC.Android/EncryptItVC.Android.csproj" />
+    <Project Path="src/EncryptItVC.App/EncryptItVC.App.csproj" />
+    <Project Path="src/EncryptItVC.Audio/EncryptItVC.Audio.csproj" />
+    <Project Path="src/EncryptItVC.Core/EncryptItVC.Core.csproj" />
+    <Project Path="src/EncryptItVC.Desktop/EncryptItVC.Desktop.csproj" />
+    <Project Path="src/EncryptItVC.Server/EncryptItVC.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EncryptItVC.Tests/EncryptItVC.Tests.csproj" />
+    <Project Path="tests/EncryptItVC.UiHarness/EncryptItVC.UiHarness.csproj" />
+  </Folder>
+</Solution>

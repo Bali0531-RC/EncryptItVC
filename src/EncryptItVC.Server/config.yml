@@ -1,0 +1,30 @@
+# EncryptItVC server configuration
+server:
+  host: "0.0.0.0"
+  port: 7777            # TCP (TLS) control channel
+  voice_port: 7778      # UDP voice (encrypted)
+  name: "EncryptItVC Server"
+
+security:
+  max_connections: 100
+  # TLS certificate. Leave empty to auto-generate a self-signed one in data_dir on first start
+  # (clients pin its fingerprint on first connect). Or point to a PFX, e.g. one from Let's Encrypt.
+  tls_cert_path: ""
+  tls_cert_password: ""
+
+admin:
+  username: "admin"
+  # CHANGE THIS. The admin account is created/updated from these values on every start.
+  password: "change-me-please"
+
+database:
+  type: "sqlite"
+  path: "data/server_data.db"
+
+channels:
+  default_channel: "Lobby"
+  max_channels: 50
+
+logging:
+  level: "INFO"          # DEBUG, INFO, WARN, ERROR
+  file: "data/server.log"

@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EncryptItVC.App.ViewModels"
+             x:Class="EncryptItVC.App.Views.MainView"
+             x:Name="Root"
+             x:DataType="vm:MainViewModel">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="8">
+
+        <!-- header -->
+        <Border Grid.Row="0" Classes="card" Padding="12,8">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Text="{Binding ChannelTitle}" FontWeight="Bold" FontSize="16" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding ServerLabel}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding UserLabel}" VerticalAlignment="Center" FontWeight="SemiBold" />
+            </Grid>
+        </Border>
+
+        <!-- banners -->
+        <StackPanel Grid.Row="1" Spacing="4" Margin="0,6,0,0">
+            <Border Background="#3A2F12" CornerRadius="8" Padding="10,6" IsVisible="{Binding IsReconnecting}">
+                <TextBlock Text="⟳ Connection lost - reconnecting…" Foreground="{StaticResource Warn}" />
+            </Border>
+            <Border Background="#3A1D22" CornerRadius="8" Padding="10,6" IsVisible="{Binding Banner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Banner}" Foreground="{StaticResource Danger}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="ghost" Content="✕" Command="{Binding DismissBannerCommand}" Padding="8,2" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- content -->
+        <Grid Grid.Row="2" x:Name="ContentGrid" Margin="0,6,0,0" ColumnDefinitions="300,*">
+
+            <!-- sidebar: channels + people -->
+            <UniformGrid Columns="1" Grid.Column="0" IsVisible="{Binding ShowSidebar}" Margin="0,0,6,0">
+                <Border Classes="card" Margin="0,0,0,6" IsVisible="{Binding ShowChannels}">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                            <TextBlock Text="CHANNELS" Classes="h2" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="ghost" Content="＋ New" Command="{Binding CreateChannelCommand}" IsVisible="{Binding CanCreateChannels}" />
+                        </Grid>
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Channels}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:ChannelItem">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Button Classes="flat" Classes.current="{Binding IsCurrent}"
+                                                    Command="{ReflectionBinding DataContext.JoinChannelCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <TextBlock Text="{Binding Icon}" Width="22" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Subtitle}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+                                            <Button Grid.Column="1" Classes="ghost" Content="🗑" IsVisible="{Binding CanDelete}" ToolTip.Tip="Delete channel"
+                                                    Command="{ReflectionBinding DataContext.DeleteChannelCommand, ElementName=Root}" CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding ShowUsers}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="IN THIS CHANNEL" Classes="h2" Margin="0,0,0,6" />
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Users}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:UserItem">
+                                        <Button Classes="flat" Command="{ReflectionBinding DataContext.OpenUserCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Ellipse Classes="dot" Classes.speaking="{Binding IsSpeaking}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Badges}" Classes="muted" FontSize="12" IsVisible="{Binding Badges, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- chat -->
+            <Border Grid.Column="1" x:Name="ChatPanel" Classes="card" IsVisible="{Binding ShowChat}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <TextBox Text="{Binding ChatInput}" PlaceholderText="Message… (/help for commands)" MaxLength="500" AcceptsReturn="False">
+                            <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SendCommand}" /></TextBox.KeyBindings>
+                        </TextBox>
+                        <Button Grid.Column="1" Classes="primary" Content="Send" Command="{Binding SendCommand}" Margin="6,0,0,0" />
+                    </Grid>
+                    <ScrollViewer x:Name="ChatScroll" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Messages}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:MessageItem">
+                                    <Border Classes="msg" Classes.system="{Binding IsSystem}" Classes.whisper="{Binding IsWhisper}" Classes.error="{Binding IsError}">
+                                        <SelectableTextBlock TextWrapping="Wrap">
+                                            <Run Text="{Binding Time}" Foreground="{StaticResource Muted}" FontSize="11" />
+                                            <Run Text=" " />
+                                            <Run Text="{Binding Prefix}" FontWeight="Bold" Foreground="{StaticResource Accent}" />
+                                            <Run Text="{Binding Body}" />
+                                        </SelectableTextBlock>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- tabs (narrow layouts) -->
+        <Border Grid.Row="3" Classes="card" Padding="0" Margin="0,6,0,0" IsVisible="{Binding IsNarrow}">
+            <UniformGrid Rows="1">
+                <Button Classes="tab" Classes.sel="{Binding IsChatTab}" Content="💬 Chat" Command="{Binding SelectTabCommand}" CommandParameter="0" />
+                <Button Classes="tab" Classes.sel="{Binding IsChannelsTab}" Content="# Channels" Command="{Binding SelectTabCommand}" CommandParameter="1" />
+                <Button Classes="tab" Classes.sel="{Binding IsUsersTab}" Content="👥 People" Command="{Binding SelectTabCommand}" CommandParameter="2" />
+            </UniformGrid>
+        </Border>
+
+        <!-- voice controls -->
+        <Border Grid.Row="4" Classes="card" Padding="6" Margin="0,6,0,0">
+            <UniformGrid Rows="1">
+                <Button Classes="control" Classes.on="{Binding IsMuted}" Command="{Binding ToggleMuteCommand}">
+                    <StackPanel><TextBlock Text="🎙" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Height="26" /><TextBlock Text="{Binding MuteText}" HorizontalAlignment="Center" FontSize="12" /></StackPanel>
+                </Button>
+                <Button Classes="control" Classes.on="{Binding IsDeafened}" Command="{Binding ToggleDeafenCommand}">
+                    <StackPanel><TextBlock Text="🎧" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Height="26" /><TextBlock Text="{Binding DeafenText}" HorizontalAlignment="Center" FontSize="12" /></StackPanel>
+                </Button>
+                <Button x:Name="PttButton" Classes="control" Classes.live="{Binding IsTransmitting}" IsVisible="{Binding ShowPttButton}">
+                    <StackPanel><TextBlock Text="📣" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Height="26" /><TextBlock Text="Talk" HorizontalAlignment="Center" FontSize="12" /></StackPanel>
+                </Button>
+                <Button Classes="control" Command="{Binding OpenSettingsCommand}">
+                    <StackPanel><TextBlock Text="⚙" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Height="26" /><TextBlock Text="Audio" HorizontalAlignment="Center" FontSize="12" /></StackPanel>
+                </Button>
+                <Button Classes="control" Command="{Binding DisconnectCommand}">
+                    <StackPanel><TextBlock Text="🚪" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Height="26" /><TextBlock Text="Leave" HorizontalAlignment="Center" FontSize="12" /></StackPanel>
+                </Button>
+            </UniformGrid>
+        </Border>
+    </Grid>
+</UserControl>

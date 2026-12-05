@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EncryptItVC.App.ViewModels"
+             xmlns:views="using:EncryptItVC.App.Views"
+             x:Class="EncryptItVC.App.Views.ShellView"
+             x:DataType="vm:ShellViewModel">
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:LoginViewModel"><views:LoginView /></DataTemplate>
+        <DataTemplate DataType="vm:MainViewModel"><views:MainView /></DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Grid Background="{StaticResource Bg}">
+        <ContentControl Content="{Binding Page}" />
+
+        <!-- modal overlay -->
+        <Grid IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#C0000000">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalAlignment="Center">
+                <Border Classes="card" MaxWidth="460" Margin="16" Padding="20" HorizontalAlignment="Stretch">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{Binding Dialog.Title}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" />
+                        <ContentControl Content="{Binding Dialog}">
+                            <ContentControl.DataTemplates>
+
+                                <DataTemplate DataType="vm:MessageDialogViewModel">
+                                    <StackPanel Spacing="16">
+                                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <Button Content="{Binding CancelText}" IsVisible="{Binding HasCancel}" Command="{Binding CancelCommand}" />
+                                            <Button Classes="primary" Content="{Binding AcceptText}" Command="{Binding AcceptCommand}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+
+                                <DataTemplate DataType="vm:TrustCertificateViewModel">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="{Binding Host}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" Classes="muted" />
+                                        <Border Classes="card" Background="#0F1216"><SelectableTextBlock Text="{Binding Fingerprint}" FontFamily="monospace" TextWrapping="Wrap" FontSize="12" /></Border>
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <Button Content="Cancel" Command="{Binding CancelCommand}" />
+                                            <Button Classes="primary" Content="{Binding AcceptText}" Command="{Binding AcceptCommand}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+
+                                <DataTemplate DataType="vm:PasswordPromptViewModel">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" />
+                                        <TextBox Text="{Binding Password}" PasswordChar="●" PlaceholderText="Password">
+                                            <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AcceptCommand}" /></TextBox.KeyBindings>
+                                        </TextBox>
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <Button Content="Cancel" Command="{Binding CancelCommand}" />
+                                            <Button Classes="primary" Content="Join" Command="{Binding AcceptCommand}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+
+                                <DataTemplate DataType="vm:CreateChannelViewModel">
+                                    <StackPanel Spacing="12">
+                                        <TextBox Text="{Binding Name}" PlaceholderText="Channel name" MaxLength="32" />
+                                        <ToggleSwitch IsChecked="{Binding IsPrivate}" OnContent="Private (password required)" OffContent="Public" />
+                                        <TextBox Text="{Binding Password}" PasswordChar="●" PlaceholderText="Channel password" IsVisible="{Binding IsPrivate}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <Button Content="Cancel" Command="{Binding CancelCommand}" />
+                                            <Button Classes="primary" Content="Create" Command="{Binding AcceptCommand}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+
+                                <DataTemplate DataType="vm:UserDialogViewModel">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="{Binding Status}" Classes="muted" />
+                                        <StackPanel Spacing="4" IsVisible="{Binding IsOther}">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Text="Volume for this user" Classes="h2" />
+                                                <TextBlock Grid.Column="1" Text="{Binding VolumePercent, StringFormat={}{0}%}" />
+                                            </Grid>
+                                            <Slider Minimum="0" Maximum="200" Value="{Binding VolumePercent}" />
+                                            <Button Content="Reset to 100%" Command="{Binding ResetVolumeCommand}" Classes="ghost" HorizontalAlignment="Left" />
+                                        </StackPanel>
+                                        <Button Content="💬 Whisper" Command="{Binding WhisperCommand}" IsVisible="{Binding IsOther}" />
+                                        <Button Content="🏗 Allow creating channels" Command="{Binding GrantCreateCommand}" IsVisible="{Binding CanGrantCreate}" />
+                                        <Button Content="👑 Make admin" Command="{Binding GrantAdminCommand}" IsVisible="{Binding CanGrantAdmin}" />
+                                        <Button Classes="primary" Content="Close" Command="{Binding CloseCommand}" HorizontalAlignment="Right" />
+                                    </StackPanel>
+                                </DataTemplate>
+
+                                <DataTemplate DataType="vm:SettingsViewModel">
+                                    <StackPanel Spacing="14">
+                                        <StackPanel Spacing="4" IsVisible="{Binding SupportsDeviceSelection}">
+                                            <TextBlock Text="MICROPHONE" Classes="h2" />
+                                            <ComboBox ItemsSource="{Binding Inputs}" SelectedItem="{Binding SelectedInput}" HorizontalAlignment="Stretch" />
+                                            <TextBlock Text="SPEAKERS / HEADPHONES" Classes="h2" Margin="0,8,0,0" />
+                                            <ComboBox ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedOutput}" HorizontalAlignment="Stretch" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="MICROPHONE LEVEL" Classes="h2" />
+                                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Level}" Height="10" />
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Text="Voice activation threshold" />
+                                                <TextBlock Grid.Column="1" Text="{Binding GateText}" Classes="muted" />
+                                            </Grid>
+                                            <Slider Minimum="-60" Maximum="0" Value="{Binding GateDb}" />
+                                            <TextBlock Text="Sound quieter than the threshold is not transmitted." Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Microphone gain" /><TextBlock Grid.Column="1" Text="{Binding InputGainPercent, StringFormat={}{0}%}" Classes="muted" /></Grid>
+                                            <Slider Minimum="0" Maximum="300" Value="{Binding InputGainPercent}" />
+                                            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Output volume" /><TextBlock Grid.Column="1" Text="{Binding MasterVolumePercent, StringFormat={}{0}%}" Classes="muted" /></Grid>
+                                            <Slider Minimum="0" Maximum="200" Value="{Binding MasterVolumePercent}" />
+                                        </StackPanel>
+                                        <ToggleSwitch IsChecked="{Binding Speakerphone}" IsVisible="{Binding ShowSpeakerphone}" OnContent="Loudspeaker" OffContent="Earpiece" />
+                                        <ToggleSwitch IsChecked="{Binding PushToTalk}" OnContent="Push-to-talk (hold the button, or Space on desktop)" OffContent="Voice activation" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <Button Content="🔊 Test speakers" Command="{Binding TestSpeakersCommand}" />
+                                            <Button Classes="primary" Content="Done" Command="{Binding DoneCommand}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
+                        <TextBlock Text="{Binding Dialog.Error}" Classes="error" IsVisible="{Binding Dialog.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>
